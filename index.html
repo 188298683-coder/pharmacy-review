@@ -677,80 +677,6 @@
       <div id="chapterList"></div>
     </section>
 
-    <!-- 课程资料 -->
-    <section class="card" id="sec-files">
-      <div class="card-head">
-        <div class="card-title"><span class="ct-ico">📑</span>课程资料</div>
-        <button class="see-all" id="fileSeeAll">查看更多 ›</button>
-      </div>
-      <div class="fsubtabs" id="fileSubTabs"></div>
-      <div class="flevel2"><span class="flv">类型</span><div class="ftabs" id="fileTabs"></div></div>
-      <div class="flist" id="fileList"></div>
-      <div class="f-note" id="fileNote"></div>
-    </section>
-
-    <!-- 录入章节 -->
-    <section class="card" id="sec-input">
-      <div class="card-head">
-        <div class="card-title"><span class="ct-ico">📝</span>录入章节（上传文件）</div>
-      </div>
-      <div class="auto-bar">
-        <span class="ab-t">🔎 自动归类</span>
-        <span class="ab-d">上传文件后按文件名对照「课程资料」自动填科目与模块；下方字段也都可以手动录入</span>
-        <button class="btn sm" id="autoClassify">按资料自动识别</button>
-        <span class="ab-hint" id="clsHint"></span>
-      </div>
-      <div class="upload-zone" id="upZone">
-        <div class="up-ico">📤</div>
-        <div class="up-t">上传章节内容文件</div>
-        <div class="up-d">支持 .json（章节数据）/ .md / .txt（四段式文本）/ .pdf（原文件登记），可多选、可拖拽<br>本版块不再支持粘贴四段式内容</div>
-        <button class="btn sm" id="upPick">选择文件</button>
-        <input type="file" id="upFile" multiple accept=".json,.md,.txt,.markdown,.pdf,application/pdf" hidden>
-        <div class="up-list" id="upList"></div>
-        <div class="up-preview" id="upPreview" hidden><iframe id="upFrame" title="PDF 预览"></iframe>
-          <button class="up-x" id="upPreviewClose" title="关闭预览">×</button></div>
-      </div>
-      <div class="form-grid">
-        <div class="field"><label>科目</label><select id="fSubject"></select></div>
-        <div class="field"><label>章节名称</label><input id="fChapter" placeholder="留空则自动从文件名读取"></div>
-        <div class="field"><label>模块 / 单元</label><input id="fModule" placeholder="自动识别或手动填"></div>
-        <div class="field"><label>考点星级</label>
-          <select id="fStar">
-            <option value="3">⭐⭐⭐ 高频（简答/论述）</option>
-            <option value="2">⭐⭐ 常考（选择/判断）</option>
-            <option value="1">⭐ 了解</option>
-          </select>
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="btn" id="saveChap">保存到章节库</button>
-        <button class="btn ghost" id="clearForm">清空</button>
-      </div>
-    </section>
-
-    <!-- 工具区：快捷指令 + 数据管理 -->
-    <section class="card" id="sec-tools">
-      <div class="card-head">
-        <div class="card-title"><span class="ct-ico">⚡</span>工具区 · 指令与数据</div>
-        <span class="pill-btn" id="toolsCnt">—</span>
-      </div>
-      <div class="tool-sec">
-        <div class="tool-lab">快捷指令 <span>点击复制，粘贴到对话框发给我</span></div>
-        <div class="cmd-grid" id="cmdGrid"></div>
-      </div>
-      <div class="tool-sec">
-        <div class="tool-lab">数据管理 <span>导出 / 导入 / 清空 / 重置</span></div>
-        <div class="tools">
-          <button class="btn ghost" id="exportBtn">导出 JSON 备份</button>
-          <button class="btn ghost" id="importBtn">导入恢复</button>
-          <button class="btn warn" id="clearSubBtn">清空单科目</button>
-          <button class="btn warn" id="resetBtn">重置整个工作台</button>
-          <button class="btn ghost" id="syncPresetBtn">同步内置章节</button>
-        </div>
-        <div class="tool-note">数据保存在本机浏览器（localStorage），离线可用，无需联网即可复习。<b>多设备同步 / 防丢（关机不影响）</b>：①点「导出 JSON 备份」下载文件 → ②在对话里对我说「<b>备份到云端</b>」，我把文件存进 WorkBuddy 资料库 → ③另一设备对我说「<b>从云端恢复</b>」取回文件 → ④点「导入恢复」选中即可。备份已含全部章节、专注时长、打卡与番茄钟记录。</div>
-      </div>
-      <input type="file" id="importFile" accept="application/json" style="display:none">
-    </section>
 
     <footer>数据保存在本机浏览器（localStorage）· 离线可用 · 建议定期导出备份</footer>
   </main>
@@ -983,9 +909,6 @@ const NAV = [
   {id:'sec-plan',     ico:'🗓️', name:'专注台'},
   {id:'sec-overview', ico:'📚', name:'档案'},
   {id:'sec-chapters', ico:'🗂️', name:'章节'},
-  {id:'sec-files',    ico:'📑', name:'资料'},
-  {id:'sec-input',    ico:'📝', name:'录入'},
-  {id:'sec-tools',    ico:'⚡', name:'工具'}
 ];
 
 function renderNav(){
@@ -1158,80 +1081,6 @@ function fHref(p){ return encodeURI(p).replace(/#/g,'%23'); }
 
 /* 科目胶囊配色，与「专注台」明细行保持一致 */
 const F_SUB_COLOR = ['#a3ad96','#c7b2a8','#a3b0bd','#b6a6b2'];
-function fSubList(){
-  const names = subjects.map(s=>s.name);
-  MATERIALS.forEach(m=>{ if(names.indexOf(m.sub)<0) names.push(m.sub); });
-  return names;
-}
-
-function renderFiles(){
-  const subBox=$('fileSubTabs'), tabs=$('fileTabs'), list=$('fileList');
-  const subs=fSubList();
-  if(subs.indexOf(state.fileSub)<0) state.fileSub=subs[0]||'';
-
-  /* 一级：科目 */
-  subBox.innerHTML='';
-  subs.forEach((nm,i)=>{
-    const n=MATERIALS.filter(m=>m.sub===nm).length;
-    const b=document.createElement('button');
-    b.className='fstab'+(state.fileSub===nm?' on':'');
-    b.innerHTML='<span class="sdot" style="background:'+F_SUB_COLOR[i%F_SUB_COLOR.length]+'"></span>'+
-      esc(nm)+'<span class="cnt">'+n+'</span>';
-    b.title=nm+'：共 '+n+' 个文件';
-    b.onclick=()=>{ state.fileSub=nm; state.seeAll=false; renderFiles(); };
-    subBox.appendChild(b);
-  });
-
-  /* 二级：仅当前科目内的两种类型 */
-  const inSub=MATERIALS.filter(m=>m.sub===state.fileSub);
-  const cats=[{id:'ppt',name:'课程PPT'},{id:'bank',name:'题库'}];
-  tabs.innerHTML='';
-  cats.forEach(c=>{
-    const n=inSub.filter(m=>m.cat===c.id).length;
-    const b=document.createElement('button');
-    b.className='ftab'+(state.fileCat===c.id?' on':'');
-    b.innerHTML=esc(c.name)+'<span class="cnt">'+n+'</span>';
-    b.onclick=()=>{ state.fileCat=c.id; state.seeAll=false; renderFiles(); };
-    tabs.appendChild(b);
-  });
-
-  const data=inSub.filter(m=>m.cat===state.fileCat);
-  list.classList.toggle('expanded', state.seeAll && data.length>F_LIMIT);
-  list.innerHTML='';
-  if(!data.length){
-    const other = state.fileCat==='bank' ? 'ppt' : 'bank';
-    const otherName = other==='bank' ? '题库' : '课程PPT';
-    const otherN = inSub.filter(m=>m.cat===other).length;
-    list.innerHTML='<div class="f-empty">「'+esc(state.fileSub)+'」暂无'+
-      (state.fileCat==='bank'?'题库':'课程PPT')+'文件'+
-      (otherN?'<br><button class="f-empty-link" id="fGoOther">去看看'+otherName+'（'+otherN+'）</button>':'')+
-      '</div>';
-    const go=$('fGoOther');
-    if(go) go.onclick=()=>{ state.fileCat=other; state.seeAll=false; renderFiles(); };
-  }else{
-    const show = state.seeAll ? data : data.slice(0,F_LIMIT);
-    show.forEach(m=>{
-      const ext=fExt(m.name);
-      const embedded = ext==='pdf' && !!PDF_ASSETS[m.name];
-      const a=document.createElement('a');
-      a.className='frow';
-      if(embedded){ a.href='data:application/pdf;base64,'+PDF_ASSETS[m.name]; a.title='离线打开：'+m.name; }
-      else { a.href=fHref(m.path); a.title='打开：'+m.path; }
-      a.target='_blank'; a.rel='noopener';
-      a.innerHTML='<span class="fico '+fCls(ext)+'">'+esc(fBadge(ext))+'</span>'+
-        '<span class="fmid"><span class="fname">'+esc(m.name)+'</span>'+
-        '<span class="fsub">'+esc(m.sub)+' · '+fSize(m.size)+(m.mtime?' · '+fDate(m.mtime):'')+(embedded?' · <b style="color:#8f9642">离线可开</b>':'')+'</span></span>'+
-        '<span class="fopen">↗</span>';
-      list.appendChild(a);
-    });
-  }
-  $('fileSeeAll').style.display = data.length>F_LIMIT ? 'inline-flex' : 'none';
-  $('fileSeeAll').textContent = state.seeAll ? '收起 ‹' : '查看更多 ›';
-  $('fileNote').innerHTML='当前 <b>'+esc(state.fileSub)+'</b>：课程PPT '+inSub.filter(m=>m.cat==='ppt').length+
-    ' · 题库 '+inSub.filter(m=>m.cat==='bank').length+'　|　全工作台共 <b>'+MATERIALS.length+'</b> 个原文件。'+
-    '只登记路径，文件本身保持原样、未做任何解析；点任意一行在新标签打开。'+
-    '新增资料：把文件放进对应<b>科目文件夹</b>，对我说「刷新资料清单」即可。';
-}
 
 function renderFilters(){
   const f=$('filters'); f.innerHTML='';
@@ -1515,19 +1364,6 @@ function renderChapters(){
   });
 }
 
-function renderCommands(){
-  $('toolsCnt').textContent=COMMANDS.length+' 条指令';
-  const g=$('cmdGrid'); g.innerHTML='';
-  COMMANDS.forEach(c=>{
-    const b=document.createElement('button'); b.className='cmd';
-    b.innerHTML='<div class="k">'+esc(c.k)+'</div><div class="v">'+esc(c.v)+'</div>';
-    b.onclick=()=>{
-      if(navigator.clipboard) navigator.clipboard.writeText(c.k);
-      toast('已复制指令「'+c.k+'」，粘贴到对话框发给我');
-    };
-    g.appendChild(b);
-  });
-}
 
 /* ============ 专注时间（学习时长统计） ============ */
 const KEY_FOCUS = 'wb_pharmacy_review_focus';
@@ -1929,237 +1765,18 @@ function bindCheck(){
 /* ============ 统一刷新 ============ */
 function refreshAll(){
   renderNav(); renderSideTree(); renderExams(); renderFocus();
-  renderCheck(); renderOverview(); renderFiles(); renderFilters(); renderChapters(); renderCommands();
+  renderCheck(); renderOverview(); renderFilters(); renderChapters();
 }
 
 /* ============ 表单与事件 ============ */
 function fillSelects(){
-  const s1=$('fSubject'); s1.innerHTML='';
-  const s2=$('exSub');   s2.innerHTML='';
+  const s2=$('exSub'); s2.innerHTML='';
   subjects.forEach(s=>{
-    const o=document.createElement('option'); o.value=s.id; o.textContent=s.name; s1.appendChild(o);
     const o2=document.createElement('option'); o2.value=s.id; o2.textContent=s.name; s2.appendChild(o2);
   });
 }
 
-/* ===== 自动归类：对照「课程资料」清单，无需用户标注科目/章节 ===== */
-const MODULE_RULES=[
-  {k:['总论'],m:'模块1 临床药学总论'},
-  {k:['心力衰竭','脑血管','心血管','心脑'],m:'模块2 心脑血管临床药学'},
-  {k:['肿瘤'],m:'模块3 肿瘤临床药学'},
-  {k:['抗炎','免疫','皮质激素','非甾体'],m:'模块4 抗炎免疫临床药学'},
-  {k:['肥胖','脂肪性肝','代谢'],m:'模块5 代谢性疾病临床药学'},
-  {k:['抑郁','阿尔茨海默','神经精神'],m:'模块6 神经精神临床药学'},
-  {k:['病原微生物'],m:'模块7 病原微生物临床药学'},
-  {k:['基因组学','展望'],m:'模块8 临床药学展望'}
-];
-function guessModule(name,sid){
-  if(sid!=='clin_front') return '';
-  for(const r of MODULE_RULES) if(r.k.some(k=>name.indexOf(k)>=0)) return r.m;
-  return '';
-}
-function simScore(a,b){
-  const bg=s=>{const r=[];for(let i=0;i<s.length-1;i++)r.push(s.slice(i,i+2));return r;};
-  const A=bg(a),B=bg(b); if(!A.length||!B.length) return 0;
-  const pool={}; B.forEach(x=>pool[x]=(pool[x]||0)+1);
-  let hit=0; A.forEach(x=>{ if(pool[x]>0){hit++;pool[x]--;} });
-  return hit/Math.max(A.length,B.length);
-}
-/* ===== 录入章节：只支持上传文件，四段式内容不再粘贴 ===== */
-let upItems=[];   // {id, name, size, records}
-function parseFour(txt){
-  const keys=[['mind','①'],['notes','②'],['compare','③'],['quiz','④']];
-  const pos=keys.map(k=>({k:k[0],p:txt.indexOf(k[1])}));
-  const out={mind:'',notes:'',compare:'',quiz:''};
-  for(let i=0;i<pos.length;i++){
-    if(pos[i].p<0) continue;
-    const nl=txt.indexOf('\n',pos[i].p), start=nl<0?txt.length:nl+1;
-    let end=txt.length;
-    for(let j=i+1;j<pos.length;j++){
-      if(pos[j].p>pos[i].p){ const ls=txt.lastIndexOf('\n',pos[j].p); end=ls>pos[i].p?ls:pos[j].p; break; }
-    }
-    out[pos[i].k]=txt.slice(start,end).trim();
-  }
-  return out;
-}
-function parseChapterFile(name,text){
-  const stem=name.replace(/\.[^.]+$/,'');
-  if(/\.json$/i.test(name)){
-    let d; try{ d=JSON.parse(text); }catch(e){ return []; }
-    const arr=Array.isArray(d)?d:(d.chapters||[]);
-    return arr.filter(c=>c&&c.chapter).map((c,i)=>({
-      id:c.id||('c_'+Date.now()+'_'+i), subject:c.subject||$('fSubject').value,
-      chapter:c.chapter||stem, module:c.module||'', star:parseInt(c.star,10)||3,
-      mind:c.mind||'', notes:c.notes||'', compare:c.compare||'', quiz:c.quiz||'',
-      createdAt:c.createdAt||Date.now()+i
-    }));
-  }
-  const four=parseFour(text);
-  return [{ id:'c_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
-    subject:$('fSubject').value, chapter:$('fChapter').value.trim()||stem,
-    module:$('fModule').value.trim(), star:parseInt($('fStar').value,10),
-    mind:four.mind, notes:four.notes, compare:four.compare, quiz:four.quiz,
-    createdAt:Date.now() }];
-}
-function renderUpList(){
-  const box=$('upList'); box.innerHTML='';
-  upItems.forEach(it=>{
-    const d=document.createElement('div'); d.className='up-item';
-    d.innerHTML='<span class="nm">'+esc(it.name)+'</span>'+
-      '<span class="meta">'+fSize(it.size)+' · '+(it.isPdf?'PDF 原文件':it.records.length+' 章')+'</span>'+
-      (it.isPdf?'<button class="up-open" data-act="preview">预览</button>'+
-        '<button class="up-open" data-act="open">打开</button>':'')+
-      '<button class="up-x" title="移除">×</button>';
-    if(it.isPdf){
-      const u=(it.records[0]||{}).fileUrl;
-      d.querySelectorAll('.up-open').forEach(btn=>{
-        if(!u){ btn.disabled=true; return; }
-        btn.onclick=()=>{
-          if(btn.dataset.act==='preview'){ $('upFrame').src=u; $('upPreview').hidden=false; }
-          else window.open(u,'_blank','noopener');
-        };
-      });
-    }
-    d.querySelector('.up-x').onclick=()=>{
-      upItems=upItems.filter(x=>x.id!==it.id); renderUpList();
-      if(!upItems.some(x=>x.isPdf)) closePdfPreview();
-    };
-    box.appendChild(d);
-  });
-}
-function handleFiles(list){
-  const files=Array.from(list||[]).filter(f=>/\.(json|md|txt|markdown|pdf)$/i.test(f.name));
-  if(!files.length){ toast('请选择 .json / .md / .txt / .pdf 文件'); return; }
-  let left=files.length, ok=0;
-  files.forEach(f=>{
-    const isPdf=/\.pdf$/i.test(f.name), r=new FileReader();
-    r.onload=()=>{
-      let recs;
-      if(isPdf){
-        const stem=f.name.replace(/\.[^.]+$/,'');
-        const rec={ id:'c_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
-          subject:$('fSubject').value, chapter:stem, module:'', star:3,
-          mind:'', notes:'', compare:'', quiz:'', sourceFile:f.name, createdAt:Date.now() };
-        try{ rec.fileUrl=URL.createObjectURL(new Blob([r.result],{type:'application/pdf'})); }catch(e){}
-        recs=[rec];
-      } else recs=parseChapterFile(f.name,String(r.result||''));
-      if(recs.length){
-        upItems.push({id:'u_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
-          name:f.name,size:f.size,records:recs,isPdf:isPdf});
-        ok+=recs.length;
-      }
-      if(--left===0){
-        renderUpList();
-        if(ok){ autoFillFromUpload(); toast('已读取 '+ok+' 章 / 文件'); }
-        else toast('文件里没读到章节内容');
-      }
-    };
-    r.onerror=()=>{ if(--left===0){ renderUpList(); toast('部分文件读取失败'); } };
-    if(isPdf) r.readAsArrayBuffer(f); else r.readAsText(f,'utf-8');
-  });
-}
-function autoFillFromUpload(){
-  const recs=upItems.reduce((a,x)=>a.concat(x.records),[]);
-  const first=recs[0]; if(!first) return;
-  if(first.subject){ const sid=(subjects.find(s=>s.id===first.subject)||{}).id; if(sid) $('fSubject').value=sid; }
-  if(!$('fChapter').value.trim()) $('fChapter').value=first.chapter||'';
-  if(first.module&&!$('fModule').value.trim()) $('fModule').value=first.module;
-  if(first.star) $('fStar').value=String(first.star);
-  const cls=autoClassify(true);
-  const textN=upItems.filter(x=>!x.isPdf).reduce((a,x)=>a+x.records.length,0);
-  const pdfN=upItems.filter(x=>x.isPdf).length;
-  let msg='';
-  if(textN) msg+='已读到 '+textN+' 章四段式内容';
-  if(pdfN) msg+=(msg?'；':'')+'已登记 '+pdfN+' 份 PDF 原文件';
-  msg+='，点「保存到章节库」入库；科目 / 模块 / 星级可手动改。';
-  $('clsHint').textContent=msg+(cls?'　〔'+cls+'〕':'')+
-    (pdfN?'　PDF 内容不在浏览器内解析，四段式请另传 .json/.md/.txt，或直接发给我生成。':'');
-}
-function closePdfPreview(){ $('upFrame').src='about:blank'; $('upPreview').hidden=true; }
-$('upPreviewClose').onclick=closePdfPreview;
-$('upPick').onclick=()=>$('upFile').click();
-$('upFile').onchange=e=>{ handleFiles(e.target.files); e.target.value=''; };
-(function(){
-  const z=$('upZone');
-  z.ondragover=e=>{ e.preventDefault(); z.classList.add('over'); };
-  z.ondragleave=e=>{ e.preventDefault(); z.classList.remove('over'); };
-  z.ondrop=e=>{ e.preventDefault(); z.classList.remove('over'); handleFiles(e.dataTransfer.files); };
-})();
 
-function autoClassify(silent){
-  let key=$('fChapter').value.trim(), from='章节名称';
-  if(!key&&upItems.length){ key=upItems[0].name.replace(/\.[^.]+$/,''); from='上传文件名'; }
-  if(!key&&upItems.length){
-    const r=(upItems[0].records[0]||{}), f=(r.mind||'').split(/\r?\n/)[0]||'';
-    key=f.replace(/^[\s├└│\-─]+/,'').trim(); from='脑图首行';
-  }
-  if(!key){ toast('先上传文件，或填章节名称'); return ''; }
-  const clean=key.replace(/\.(pdf|pptx?|docx?|zip|txt|md|json)$/i,'').trim();
-  let best=null,score=0;
-  MATERIALS.forEach(m=>{
-    const n=m.name.replace(/\.[^.]+$/,'');
-    let s;
-    if(n===clean) s=100;
-    else if(n.length>=4&&(n.indexOf(clean)>=0||clean.indexOf(n)>=0)) s=80;
-    else s=simScore(clean,n)*70;
-    if(m.cat==='bank') s*=0.75;
-    if(s>score){ score=s; best=m; }
-  });
-  if(!best||score<16){
-    $('clsHint').textContent='未在「课程资料」里找到相近文件，请手动选择科目。';
-    if(!silent) toast('未匹配到课程资料'); return '';
-  }
-  const sid=(subjects.find(s=>s.name===best.sub)||{}).id;
-  if(sid) $('fSubject').value=sid;
-  const stem=best.name.replace(/\.[^.]+$/,'');
-  const mod=guessModule(stem,sid);
-  if(mod) $('fModule').value=mod;
-  if(!$('fChapter').value.trim()) $('fChapter').value=stem;
-  if(!silent){
-    $('clsHint').textContent='按「'+(best.cat==='bank'?'题库':'课程PPT')+'」匹配到「'+best.name+'」→ '+best.sub+
-      (mod?' · '+mod:'（该科授课范围待补充，模块可手动填）')+'　〔线索：'+from+'〕';
-    toast('已自动归入 '+best.sub);
-  }
-  return '已自动归类：'+best.sub+(mod?' · '+mod:'');
-}
-$('autoClassify').onclick=()=>autoClassify(false);
-
-function clearInputs(){ ['fChapter','fModule'].forEach(i=>$(i).value=''); }
-$('saveChap').onclick=()=>{
-  const records=upItems.reduce((a,x)=>a.concat(x.records),[]);
-  if(records.length){
-    const sid=$('fSubject').value, mod=$('fModule').value.trim(), star=parseInt($('fStar').value,10);
-    let added=0, lastId=null;
-    records.forEach(r=>{
-      const rec=Object.assign({},r,{
-        subject:sid||r.subject, module:mod||r.module, star:star||r.star,
-        id:chapters.some(c=>c.id===r.id)?('c_'+Date.now()+'_'+Math.random().toString(36).slice(2,5)):r.id
-      });
-      delete rec.fileUrl;   /* blob URL 仅本次会话有效，不写入 localStorage */
-      chapters.push(rec); added++; lastId=rec.id;
-    });
-    saveJSON(KEY_CHAP,chapters);
-    upItems=[]; renderUpList(); clearInputs(); $('clsHint').textContent='';
-    state.expanded=lastId; refreshAll(); toast('已从文件录入 '+added+' 章');
-    return;
-  }
-  const chapter=$('fChapter').value.trim();
-  if(!chapter){ toast('请上传文件，或填章节名称手动录入'); return; }
-  const rec={ id:'c_'+Date.now(), subject:$('fSubject').value, chapter,
-    module:$('fModule').value.trim(), star:parseInt($('fStar').value,10),
-    mind:'', notes:'', compare:'', quiz:'', createdAt:Date.now() };
-  chapters.push(rec); saveJSON(KEY_CHAP,chapters);
-  clearInputs(); $('clsHint').textContent='';
-  state.expanded=rec.id; refreshAll(); toast('已手动录入（四段式待上传文件补充）');
-};
-
-$('clearForm').onclick=()=>{
-  upItems=[]; renderUpList(); clearInputs(); $('clsHint').textContent='';
-  toast('已清空待上传文件与表单');
-};
-
-/* 课程资料：查看更多 / 收起 */
-$('fileSeeAll').onclick=()=>{ state.seeAll=!state.seeAll; renderFiles(); };
 
 /* 添加考试 */
 $('exSave').onclick=()=>{
@@ -2191,76 +1808,6 @@ function openModal(title,text,action){
 $('mCancel').onclick=()=>$('modal').classList.remove('show');
 $('mOk').onclick=()=>{ $('modal').classList.remove('show'); if(modalAction){ const f=modalAction; modalAction=null; f(); } };
 
-/* 数据管理 */
-$('exportBtn').onclick=()=>{
-  const d=new Date(), pad=n=>String(n).padStart(2,'0');
-  const payload={ schemaVersion:2, subjects, chapters, exams, focusRecords, pomoRecords, checkins, exportedAt:d.toISOString() };
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  a.download='药学复习工作台备份_'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'_'+pad(d.getHours())+pad(d.getMinutes())+'.json'; a.click();
-  toast('已导出全量备份（含专注/打卡/番茄钟）');
-};
-
-$('importBtn').onclick=()=>$('importFile').click();
-$('importFile').onchange=(e)=>{
-  const file=e.target.files[0]; if(!file) return;
-  const r=new FileReader();
-  r.onload=()=>{
-    try{
-      const d=JSON.parse(r.result);
-      if(Array.isArray(d.subjects)) subjects=d.subjects;
-      if(Array.isArray(d.exams) && d.exams.length) exams=d.exams;
-      if(Array.isArray(d.chapters)){ /* 按 id 合并：导入覆盖同 id、新增其余 */
-        const map=new Map(chapters.map(c=>[c.id,c]));
-        d.chapters.forEach(c=>map.set(c.id, Object.assign({}, map.get(c.id), c)));
-        chapters=[...map.values()];
-      }
-      if(Array.isArray(d.focusRecords)){ /* 按日期合并，同日期各科目分钟数相加 */
-        const map=new Map(focusRecords.map(x=>[x.date,{date:x.date,d:Object.assign({},x.d)}]));
-        d.focusRecords.forEach(x=>{ const m=map.get(x.date); if(m){ for(const k in x.d) m.d[k]=(m.d[k]||0)+(x.d[k]||0); } else map.set(x.date,{date:x.date,d:Object.assign({},x.d)}); });
-        focusRecords=[...map.values()];
-      }
-      if(Array.isArray(d.pomoRecords)){ /* 按 id 并集（去重） */
-        const ids=new Set(pomoRecords.map(x=>x.id));
-        pomoRecords=pomoRecords.concat(d.pomoRecords.filter(x=>!ids.has(x.id)));
-      }
-      if(d.checkins && typeof d.checkins==='object'){ /* 打卡日期并集 */
-        checkins=Object.assign({}, d.checkins, checkins);
-      }
-      saveJSON(KEY_SUB,subjects); saveJSON(KEY_CHAP,chapters); saveJSON(KEY_EXAM,exams);
-      saveJSON(KEY_FOCUS,focusRecords); saveJSON(KEY_POMO,pomoRecords); saveJSON(KEY_CHECK,checkins);
-      fillSelects(); refreshAll(); toast('导入成功 · 共 '+chapters.length+' 章 / 专注 '+focusRecords.length+' 天 / 番茄钟 '+pomoRecords.length+' 条');
-    }catch(err){ toast('导入失败：文件格式不正确'); }
-  };
-  r.readAsText(file); e.target.value='';
-};
-
-$('clearSubBtn').onclick=()=>{
-  const names=subjects.map((s,i)=>(i+1)+'. '+s.name).join('\n');
-  const pick=prompt('清空单科目（其他科目保留）\n输入要清空的科目编号：\n'+names);
-  if(pick===null) return;
-  const idx=parseInt(pick,10)-1;
-  if(isNaN(idx)||!subjects[idx]){ toast('编号无效'); return; }
-  const sid=subjects[idx].id;
-  const cnt=chapters.filter(c=>c.subject===sid).length;
-  if(!confirm('确认清空「'+subjects[idx].name+'」？将移除 '+cnt+' 章，其他科目保留。')) return;
-  chapters=chapters.filter(c=>c.subject!==sid); saveJSON(KEY_CHAP,chapters);
-  refreshAll(); toast('已清空「'+subjects[idx].name+'」，移除 '+cnt+' 章');
-};
-
-$('resetBtn').onclick=()=>{
-  openModal('重置整个工作台','将清空全部科目记录与所有章节，恢复初始科目档案（考试日期保留）。此操作不可撤销！',()=>{
-    subjects=JSON.parse(JSON.stringify(DEFAULT_SUBJECTS)); chapters=[];
-    saveJSON(KEY_SUB,subjects); saveJSON(KEY_CHAP,chapters);
-    state.filter='all'; state.expanded=null;
-    fillSelects(); refreshAll(); toast('工作台已重置');
-  });
-};
-$('syncPresetBtn').onclick=()=>{
-  const n=syncPresets(true);
-  refreshAll();
-  toast(n?('已同步 '+n+' 章内置内容（含最新答案解析）'):'暂无内置章节');
-};
 
 /* ============ 初始化 ============ */
 /* 预置章节：内容版本变化时自动同步（覆盖同 id 章节，这样新解析能进已有工作台） */
