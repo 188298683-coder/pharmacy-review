@@ -287,11 +287,11 @@
   .ov-side{display:flex;flex-direction:column;gap:10px;min-width:0}
   .ov-card{background:#fcfdf6;border:1px solid var(--line);border-radius:var(--r-sm);
     padding:14px;position:relative;overflow:hidden;min-width:0}
-  .ov-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc,#A5D3F7)}
+  .ov-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--sc,#74A9C5)}
   .ov-main{display:flex;flex-direction:column;gap:10px}
   .ov-side .ov-card{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:11px 14px}
   .ov-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  .ov-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--sc,#A5D3F7)}
+  .ov-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--sc,#74A9C5)}
   .ov-name{font-weight:800;font-size:14.5px;flex:1;min-width:0}
   .ov-side .ov-name{font-size:13px}
   .ov-tag{font-size:10px;padding:3px 9px;border-radius:20px;background:var(--olive-l);
@@ -303,7 +303,7 @@
   .ov-meta .ov-cd.urgent{color:var(--red)}
   .ov-prog{display:flex;align-items:center;gap:9px}
   .ov-track{flex:1;height:7px;border-radius:8px;background:#eaecd8;overflow:hidden}
-  .ov-track i{display:block;height:100%;border-radius:8px;background:var(--sc,#A5D3F7);transition:width .3s}
+  .ov-track i{display:block;height:100%;border-radius:8px;background:var(--sc,#74A9C5);transition:width .3s}
   .ov-prog .lb{font-size:11px;color:var(--mut);white-space:nowrap}
   .chips{display:flex;gap:5px;flex-wrap:wrap}
   .chip{background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11px;color:#5f6349}
@@ -1118,7 +1118,9 @@ function fHref(p){ return encodeURI(p).replace(/#/g,'%23'); }
 /* 内嵌 PDF 数据（PDF_ASSETS，由 _embed_pdfs.py 注入）供「资料」区离线打开使用 */
 
 /* 科目胶囊配色，与「专注台」明细行保持一致 */
-const F_SUB_COLOR = ['#A5D3F7','#B5D9C5','#F4DFB0','#F8CD88','#F7C7CF'];
+const F_SUB_COLOR = ['#74A9C5','#C2E5CF','#EDDDAB','#F2B8AE','#DD7389'];
+/* 统计汇总项：用全部科目色渐变表示“总计”，不额外引入新色 */
+const F_TOTAL_BG = 'linear-gradient(135deg,'+F_SUB_COLOR.join(',')+')';
 
 function renderFilters(){
   const f=$('filters'); f.innerHTML='';
@@ -1415,7 +1417,7 @@ function renderChapters(){
 /* ============ 专注时间（学习时长统计） ============ */
 const KEY_FOCUS = 'wb_pharmacy_review_focus';
 let focusRecords = loadJSON(KEY_FOCUS, []);
-const FOCUS_COLORS = { clin_front:'#A5D3F7', tox:'#B5D9C5', clin_pharm:'#F4DFB0', neuro:'#F8CD88', hosp_pharm:'#F7C7CF' };
+const FOCUS_COLORS = { clin_front:'#74A9C5', tox:'#C2E5CF', clin_pharm:'#EDDDAB', neuro:'#F2B8AE', hosp_pharm:'#DD7389' };
 function colorOf(id){
   if(FOCUS_COLORS[id]) return FOCUS_COLORS[id];
   const idx = Math.max(0, subjects.findIndex(s=>s.id===id));
@@ -1431,7 +1433,11 @@ function fAddMonths(ym,n){ const [y,m]=ym.split('-').map(Number); const dt=new D
 function fSum(dates){ const res={}; focusRecords.forEach(r=>{ if(dates.includes(r.date)){ for(const k in r.d) res[k]=(res[k]||0)+(r.d[k]||0); } }); return res; }
 function fDayMap(dates){ const m={}; dates.forEach(d=>m[d]={}); focusRecords.forEach(r=>{ if(dates.includes(r.date)){ for(const k in r.d) m[r.date][k]=(m[r.date][k]||0)+(r.d[k]||0); } }); return m; }
 function fItems(tot){ return subjects.map(s=>({ id:s.id, label:s.name, value: tot[s.id]||0, color: colorOf(s.id) })); }
-function fLegend(items){ return '<div class="legend">'+items.map(it=>'<span><i style="background:'+it.color+'"></i>'+esc(it.label)+' '+(it.value||0)+'′</span>').join('')+'</div>'; }
+function fLegend(items){
+  const total=items.reduce((s,i)=>s+i.value,0);
+  return '<div class="legend">'+items.map(it=>'<span><i style="background:'+it.color+'"></i>'+esc(it.label)+' '+(it.value||0)+'′</span>').join('')+
+    '<span title="总计 '+total+' 分钟"><i style="background:'+F_TOTAL_BG+'"></i>总计 '+total+'′</span></div>';
+}
 function fPie(items,size){
   const total=items.reduce((s,i)=>s+i.value,0);
   if(total<=0) return '<div class="empty-hint">暂无数据<br>在下方录入学习时长</div>';
@@ -1441,9 +1447,11 @@ function fPie(items,size){
     const xi2=cx+ir*Math.cos(a2),yi2=cy+ir*Math.sin(a2),xi1=cx+ir*Math.cos(ang),yi1=cy+ir*Math.sin(ang);
     parts+='<path d="M'+x1+' '+y1+' A'+r+' '+r+' 0 '+large+' 1 '+x2+' '+y2+' L'+xi2+' '+yi2+' A'+ir+' '+ir+' 0 '+large+' 0 '+xi1+' '+yi1+' Z" fill="'+it.color+'"></path>';
     ang=a2; });
-  return '<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" style="max-width:100%">'+parts+
-    '<text x="'+cx+'" y="'+(cy-1)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#3d4030">'+Math.round(total)+'</text>'+
-    '<text x="'+cx+'" y="'+(cy+13)+'" text-anchor="middle" font-size="9" fill="#8b8e74">分钟</text></svg>';
+  return '<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" style="max-width:100%">'+
+    '<title>总计 '+Math.round(total)+' 分钟</title>'+parts+
+    '<text x="'+cx+'" y="'+(cy-11)+'" text-anchor="middle" font-size="9" fill="#8b8e74">总计</text>'+
+    '<text x="'+cx+'" y="'+(cy+2)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#3d4030">'+Math.round(total)+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+15)+'" text-anchor="middle" font-size="9" fill="#8b8e74">分钟</text></svg>';
 }
 function fBars(days,map){
   const W=420,H=190,padL=26,padB=24,padT=12,padR=8, plotW=W-padL-padR,plotH=H-padT-padB;
@@ -1468,7 +1476,7 @@ function badgeOf(s){ return (s && (F_BADGE[s.id] || (s.name||'').slice(0,1))) ||
 function fDur(v){ if(!v) return '—'; const h=Math.floor(v/60), m=v%60; return h ? (h+'h'+(m?m+'m':'')) : (m+'m'); }
 function fListHTML(items){
   const total=items.reduce((s,i)=>s+i.value,0);
-  return items.map(it=>{
+  const rows=items.map(it=>{
     const pct = total ? Math.round(it.value/total*100) : 0;
     const sub = subjects.find(s=>s.id===it.id) || { id:it.id, name:it.label };
     return '<div class="frow"><span class="fbadge" style="background:'+it.color+'">'+esc(badgeOf(sub))+'</span>'+
@@ -1477,6 +1485,12 @@ function fListHTML(items){
         '<div class="fb-bar"><i style="width:'+(it.value?pct:0)+'%;background:'+it.color+'"></i></div></div>'+
       '<div class="fb-val">'+fDur(it.value)+'</div></div>';
   }).join('');
+  return rows+'<div class="frow frow-total" title="总计 '+total+' 分钟">'+
+    '<span class="fbadge" style="background:'+F_TOTAL_BG+';color:#3d4030">总</span>'+
+    '<div class="fb-main"><div class="fb-nm">总计</div>'+
+      '<div class="fb-meta">汇总 '+items.length+' 科 · 占比 100%</div>'+
+      '<div class="fb-bar"><i style="width:100%;background:'+F_TOTAL_BG+'"></i></div></div>'+
+    '<div class="fb-val" title="'+total+' 分钟">'+fDur(total)+'</div></div>';
 }
 function fTotalMin(items){ return items.reduce((s,i)=>s+i.value,0); }
 function renderFocus(){
@@ -1489,14 +1503,14 @@ function renderFocus(){
   const wds=['日','一','二','三','四','五','六'][dd.getDay()];
   const isToday = fState.day===fYmd(TODAY);
   $('fDayLab').textContent=(dd.getMonth()+1)+'月'+dd.getDate()+'日 周'+wds+(isToday?'（今天）':'')
-    +' · 共 '+fDur(fTotalMin(dayItems));
+    +' · 总计 '+fDur(fTotalMin(dayItems));
 
   /* —— 周 —— */
   const wd=fWeekDays(fState.weekMon), wmap=fDayMap(wd), wItems=fItems(fSum(wd));
   $('weekChart').innerHTML=fBars(wd,wmap);
   $('weekList').innerHTML=fListHTML(wItems);
   $('fWeekLab').textContent=wd[0].slice(5).replace('-','/')+' – '+wd[6].slice(5).replace('-','/');
-  $('fWeekTip').textContent='共 '+fDur(fTotalMin(wItems));
+  $('fWeekTip').textContent='总计 '+fDur(fTotalMin(wItems));
 
   /* —— 月 —— */
   const md=fMonthDays(fState.month), mItems=fItems(fSum(md));
@@ -1504,7 +1518,7 @@ function renderFocus(){
   $('monthList').innerHTML=fListHTML(mItems);
   const mp=fState.month.split('-');
   $('fMonthLab').textContent=mp[0]+'年'+parseInt(mp[1],10)+'月';
-  $('fMonthTip').textContent='共 '+fDur(fTotalMin(mItems));
+  $('fMonthTip').textContent='总计 '+fDur(fTotalMin(mItems));
 
   /* —— 累计 —— */
   const all=fSum(focusRecords.map(r=>r.date)); const tot=fTotalMin(fItems(all));
