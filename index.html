@@ -602,6 +602,7 @@
             <button class="chip-t on" data-pane="day">日</button>
             <button class="chip-t" data-pane="week">周</button>
             <button class="chip-t" data-pane="month">月</button>
+            <button class="chip-t" data-pane="total">总</button>
           </div>
 
           <div class="pane on" data-pane="day">
@@ -634,6 +635,15 @@
             </div>
             <div class="chart-wrap" id="monthChart"></div>
             <div class="flist" id="monthList"></div>
+          </div>
+
+          <div class="pane" data-pane="total">
+            <div class="pane-head">
+              <span class="pane-lab" id="fTotalLab">—</span>
+              <div class="pane-nav"><span class="fb-m" id="fTotalTip" style="font-size:11.5px;color:#8b8e74">共 —</span></div>
+            </div>
+            <div class="chart-wrap" id="totalChart"></div>
+            <div class="flist" id="totalList"></div>
           </div>
 
           <div class="ck-detail-wrap">
@@ -1119,8 +1129,6 @@ function fHref(p){ return encodeURI(p).replace(/#/g,'%23'); }
 
 /* 科目胶囊配色，与「专注台」明细行保持一致 */
 const F_SUB_COLOR = ['#74A9C5','#C2E5CF','#EDDDAB','#F2B8AE','#DD7389'];
-/* 统计汇总项：用全部科目色渐变表示“总计”，不额外引入新色 */
-const F_TOTAL_BG = 'linear-gradient(135deg,'+F_SUB_COLOR.join(',')+')';
 
 function renderFilters(){
   const f=$('filters'); f.innerHTML='';
@@ -1434,9 +1442,7 @@ function fSum(dates){ const res={}; focusRecords.forEach(r=>{ if(dates.includes(
 function fDayMap(dates){ const m={}; dates.forEach(d=>m[d]={}); focusRecords.forEach(r=>{ if(dates.includes(r.date)){ for(const k in r.d) m[r.date][k]=(m[r.date][k]||0)+(r.d[k]||0); } }); return m; }
 function fItems(tot){ return subjects.map(s=>({ id:s.id, label:s.name, value: tot[s.id]||0, color: colorOf(s.id) })); }
 function fLegend(items){
-  const total=items.reduce((s,i)=>s+i.value,0);
-  return '<div class="legend">'+items.map(it=>'<span><i style="background:'+it.color+'"></i>'+esc(it.label)+' '+(it.value||0)+'′</span>').join('')+
-    '<span title="总计 '+total+' 分钟"><i style="background:'+F_TOTAL_BG+'"></i>总计 '+total+'′</span></div>';
+  return '<div class="legend">'+items.map(it=>'<span><i style="background:'+it.color+'"></i>'+esc(it.label)+' '+(it.value||0)+'′</span>').join('')+'</div>';
 }
 function fPie(items,size){
   const total=items.reduce((s,i)=>s+i.value,0);
@@ -1447,11 +1453,9 @@ function fPie(items,size){
     const xi2=cx+ir*Math.cos(a2),yi2=cy+ir*Math.sin(a2),xi1=cx+ir*Math.cos(ang),yi1=cy+ir*Math.sin(ang);
     parts+='<path d="M'+x1+' '+y1+' A'+r+' '+r+' 0 '+large+' 1 '+x2+' '+y2+' L'+xi2+' '+yi2+' A'+ir+' '+ir+' 0 '+large+' 0 '+xi1+' '+yi1+' Z" fill="'+it.color+'"></path>';
     ang=a2; });
-  return '<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" style="max-width:100%">'+
-    '<title>总计 '+Math.round(total)+' 分钟</title>'+parts+
-    '<text x="'+cx+'" y="'+(cy-11)+'" text-anchor="middle" font-size="9" fill="#8b8e74">总计</text>'+
-    '<text x="'+cx+'" y="'+(cy+2)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#3d4030">'+Math.round(total)+'</text>'+
-    '<text x="'+cx+'" y="'+(cy+15)+'" text-anchor="middle" font-size="9" fill="#8b8e74">分钟</text></svg>';
+  return '<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" height="'+size+'" style="max-width:100%">'+parts+
+    '<text x="'+cx+'" y="'+(cy-1)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#3d4030">'+Math.round(total)+'</text>'+
+    '<text x="'+cx+'" y="'+(cy+13)+'" text-anchor="middle" font-size="9" fill="#8b8e74">分钟</text></svg>';
 }
 function fBars(days,map){
   const W=420,H=190,padL=26,padB=24,padT=12,padR=8, plotW=W-padL-padR,plotH=H-padT-padB;
@@ -1485,12 +1489,7 @@ function fListHTML(items){
         '<div class="fb-bar"><i style="width:'+(it.value?pct:0)+'%;background:'+it.color+'"></i></div></div>'+
       '<div class="fb-val">'+fDur(it.value)+'</div></div>';
   }).join('');
-  return rows+'<div class="frow frow-total" title="总计 '+total+' 分钟">'+
-    '<span class="fbadge" style="background:'+F_TOTAL_BG+';color:#3d4030">总</span>'+
-    '<div class="fb-main"><div class="fb-nm">总计</div>'+
-      '<div class="fb-meta">汇总 '+items.length+' 科 · 占比 100%</div>'+
-      '<div class="fb-bar"><i style="width:100%;background:'+F_TOTAL_BG+'"></i></div></div>'+
-    '<div class="fb-val" title="'+total+' 分钟">'+fDur(total)+'</div></div>';
+  return rows;
 }
 function fTotalMin(items){ return items.reduce((s,i)=>s+i.value,0); }
 function renderFocus(){
@@ -1503,14 +1502,14 @@ function renderFocus(){
   const wds=['日','一','二','三','四','五','六'][dd.getDay()];
   const isToday = fState.day===fYmd(TODAY);
   $('fDayLab').textContent=(dd.getMonth()+1)+'月'+dd.getDate()+'日 周'+wds+(isToday?'（今天）':'')
-    +' · 总计 '+fDur(fTotalMin(dayItems));
+    +' · 共 '+fDur(fTotalMin(dayItems));
 
   /* —— 周 —— */
   const wd=fWeekDays(fState.weekMon), wmap=fDayMap(wd), wItems=fItems(fSum(wd));
   $('weekChart').innerHTML=fBars(wd,wmap);
   $('weekList').innerHTML=fListHTML(wItems);
   $('fWeekLab').textContent=wd[0].slice(5).replace('-','/')+' – '+wd[6].slice(5).replace('-','/');
-  $('fWeekTip').textContent='总计 '+fDur(fTotalMin(wItems));
+  $('fWeekTip').textContent='共 '+fDur(fTotalMin(wItems));
 
   /* —— 月 —— */
   const md=fMonthDays(fState.month), mItems=fItems(fSum(md));
@@ -1518,10 +1517,18 @@ function renderFocus(){
   $('monthList').innerHTML=fListHTML(mItems);
   const mp=fState.month.split('-');
   $('fMonthLab').textContent=mp[0]+'年'+parseInt(mp[1],10)+'月';
-  $('fMonthTip').textContent='总计 '+fDur(fTotalMin(mItems));
+  $('fMonthTip').textContent='共 '+fDur(fTotalMin(mItems));
 
-  /* —— 累计 —— */
-  const all=fSum(focusRecords.map(r=>r.date)); const tot=fTotalMin(fItems(all));
+  /* —— 总（整体汇总：聚合全部记录，与日/周/月同构） —— */
+  const allDates=focusRecords.map(r=>r.date);
+  const allTot=fSum(allDates), tItems=fItems(allTot), tot=fTotalMin(tItems);
+  $('totalChart').innerHTML=fPie(tItems,166);
+  $('totalList').innerHTML=fListHTML(tItems);
+  const sorted=allDates.slice().sort();
+  $('fTotalLab').textContent = sorted.length
+    ? (sorted[0].replace(/-/g,'/')+' – '+sorted[sorted.length-1].replace(/-/g,'/')+' · '+sorted.length+' 天')
+    : '整体汇总';
+  $('fTotalTip').textContent='共 '+fDur(tot);
   $('focusTotal').textContent = tot>0 ? ('累计 '+fDur(tot)) : '暂无记录';
 }
 function setPane(p){
@@ -1538,7 +1545,7 @@ function buildInFields(){
     box.appendChild(w); });
 }
 function bindFocus(){
-  /* 日 / 周 / 月 切换 */
+  /* 日 / 周 / 月 / 总 切换 */
   const chips=$('fChips').querySelectorAll('.chip-t');
   for(let i=0;i<chips.length;i++) chips[i].onclick=()=>setPane(chips[i].dataset.pane);
 
